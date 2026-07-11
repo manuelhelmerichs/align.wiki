@@ -66,6 +66,17 @@ Controls seed, device/platform behavior, worker parallelism, per-device batch
 size, progress/state flushing, resume validation, and intermediate output.
 Runtime settings do not alter the mathematical configuration digest.
 
+All solver counts are positive integers; temperatures and learning rates are
+finite and positive; tolerances and initialization scales are finite and
+non-negative. `harden` is not a configuration option: every public matching
+result is hard. Optional `record_ambiguity` and `record_loss_history` control
+diagnostic detail.
+
+Worker controls include `max_worker_retries` (transient failures only),
+`worker_threads`, and `allow_device_sharing`. The last setting defaults to
+false because multiple JAX processes on one CUDA/MPS device duplicate
+compilation and contend for memory.
+
 ## CLI overrides
 
 ```bash

@@ -58,13 +58,27 @@ idempotence, equivariance, and function-invariance tests.
 
 ## Matching internals
 
-`TransformState` stores group matrices or index vectors, optional relaxed
-logits, stable group order, and hardening/artifact conversion. Objectives
+`TransformState` stores typed hard transforms: permutation indices, signed
+indices/signs, or continuous rotation/orthogonal matrices. Optional relaxed
+logits/matrices are internal to Sinkhorn, while stable group order drives
+hardening and explicitly represented artifacts. Objectives
 implement full graph values and, where possible, group-linearized costs.
 `SolverSequence` applies configured steps; `match_sample` and `match_batch` are
 the graph-level APIs. Structured attention head matching lives separately in
 `align/matching/attention.py` because head assignment changes the coordinate
 frame for per-slot groups.
+
+`SymmetryGraph.__post_init__` builds immutable adjacency indexes (bindings by
+tensor/group, sorted application bindings, tensors by group, component owner,
+and repeated-term metadata). LAP execution keeps a sweep-local transformed
+tensor cache and invalidates only tensors adjacent to a changed group. Flattened
+conv channels use one repeated/strided binding instead of one binding object per
+spatial position.
+
+Canonicalization is explicitly NumPy/CPU work and uses persistent path-copy
+tree edits; untouched arrays are shared. Matching graph actions use the same
+path-copy helper, while compact permutations apply through gather rather than
+dense matrix multiplication.
 
 ## Tests and benchmarks
 

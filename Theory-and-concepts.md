@@ -130,7 +130,10 @@ solver schedule; see [Matching objectives and solvers](Matching-objectives-and-s
 Across these recipes, the objectives are `euclidean`, `diagonal_fisher`, and
 `relative_fisher`. Solver steps are `lap`, `sinkhorn`, and `procrustes`, subject
 to the objective and transform-family compatibility described on the algorithm
-page.
+page. The current Sinkhorn relaxation is a Birkhoff-polytope relaxation of
+plain permutations only; signed, rotary, and orthogonal groups must use hard
+LAP or Procrustes steps. Soft transports are uncertainty diagnostics, not
+function-preserving output alignments.
 
 ## Exactness boundary
 

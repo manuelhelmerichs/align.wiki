@@ -17,8 +17,17 @@ validated before completed records are skipped.
 
 `AlignmentRunner` loads the reference, prepares stage executors, and chooses
 sequential, batched, or worker-process execution. Pure Sinkhorn final schedules
-can batch targets. Worker failures are requeued; completed scratch artifacts are
-validated and atomically committed by the parent.
+can batch targets. Sequential pipelines also prefetch one sample ahead.
+Deterministic worker exceptions fail immediately; process deaths and heartbeat
+timeouts are retried only up to `runtime.max_worker_retries` per sample.
+Completed scratch artifacts are validated and atomically committed by the
+parent.
+
+Accelerator workers default to one process per visible device. Device sharing
+requires `runtime.allow_device_sharing: true`; CUDA workers see their assigned
+physical device as local ordinal 0. `runtime.worker_threads` bounds BLAS/OpenMP
+threads inside each process. Explicit `force_gpu` is fail-loud when no usable
+GPU exists.
 
 Multiple barycenter passes place a full-population barrier between passes while
 preserving the chosen execution mode within a pass. Temporary state holds
@@ -50,11 +59,16 @@ non-final passes; only the final pass commits public outputs.
 
 `aligned_samples` mirrors selected sample paths and contains a copied tree
 definition. `transforms` is present when matching runs; ordinary permutations
-are stored compactly while signed, rotational, and orthogonal transforms use
-floating matrices. `scales` is present when canonicalization runs and is keyed
-by stable graph IDs. `stage_outputs` is emitted only when intermediate saving is
-enabled for a multi-stage pipeline.
+are `int32` gather-index vectors, signed permutations are compact
+`(indices, signs)` integer pairs, and paired rotations or general orthogonal
+transforms are `float32` matrices. Artifact metadata declares the
+representation explicitly. `scales` is present when canonicalization runs and
+is keyed by stable graph IDs. `stage_outputs` is emitted only when intermediate
+saving is enabled for a multi-stage pipeline.
 
 `summary.json` describes the run and static stage configuration.
-`sample_diagnostics.json` aggregates manifest-ordered per-stage diagnostics,
-including canonicalization plan, solver behavior, and reference markers.
+`sample_diagnostics.json` aggregates manifest-ordered per-stage diagnostics.
+Matching retains final objective, convergence/iteration data, and optional
+ambiguity/history fields; static objective/schedule configuration is hoisted to
+`summary.json`. A resume with every sample committed but missing final summaries
+rebuilds these files and marks the run complete.
