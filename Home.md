@@ -13,6 +13,8 @@ weight space.
 - [Configuration reference](Configuration-reference): the YAML interface.
 - [Input artifact contract](Input-artifact-contract): sampler output expected by
   `align`.
+- [Sampling posteriors](Sampling-posteriors): the bundled SMILE/MILE sampler
+  for producing real posterior weight-sample experiments.
 - [Runtime and output artifacts](Runtime-and-output-artifacts): execution,
   resuming, and generated files.
 

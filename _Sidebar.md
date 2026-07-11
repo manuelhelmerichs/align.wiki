@@ -9,6 +9,7 @@
   - [LayerNorm MHA Transformer](Architecture-LayerNorm-MHA-Transformer)
   - [RMSNorm/GQA/RoPE Transformer](Architecture-RMSNorm-GQA-RoPE-Transformer)
 - [Matching objectives and solvers](Matching-objectives-and-solvers)
+- [Sampling posteriors](Sampling-posteriors)
 - Developer
   - [Developer reference](Developer-reference)
   - [Configuration reference](Configuration-reference)
