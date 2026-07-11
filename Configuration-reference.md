@@ -28,8 +28,8 @@ supported structure.
 
 ### `pipeline`
 
-An ordered list containing `canonicalize`, `match`, or both. The conventional
-order is:
+An ordered list of `canonicalize`, `center_softmax_head`, and `match` stages.
+The conventional order is:
 
 ```yaml
 pipeline: [canonicalize, match]
@@ -37,11 +37,22 @@ pipeline: [canonicalize, match]
 
 ### `canonicalize`
 
-Dense-chain options include `strategy` (`balanced` or `unit_norm`),
-`include_bias_in_norm`, numerical tolerances/iteration controls, and
-`degenerate_channels` (`preserve`, `zero_outgoing`, or `canonical_vector`).
-Architecture-specific graph constraints select other canonicalization plans
-without changing the pipeline stage name.
+`strategy` chooses the canonical orbit representative for dense chains and
+conv stacks: `balanced` (default, minimum-norm) or `unit_norm` (unit producer
+energy); attention and RMSNorm circuit plans have a single fixed form and
+reject the option. Other options are `epsilon`, `include_bias_in_norm`,
+`activation`, and `degenerate_channels` (`preserve`, `zero_outgoing`, or
+`canonical_vector`). Architecture-specific graph constraints select the
+canonicalization plan without changing the pipeline stage name.
+
+### `center_softmax_head`
+
+Opt-in post-processing for classification runs: translates the softmax head to
+zero-mean class columns, which preserves predictive probabilities exactly but
+changes logits (see [Theory and concepts](Theory-and-concepts)). `head` names
+the head module as a dot path (e.g. `core.Dense_0`); leave it unset to
+auto-detect the unique structural head (a bound 2-D kernel with an unbound
+class axis). Trees with several candidate heads require the explicit path.
 
 ### `match`
 

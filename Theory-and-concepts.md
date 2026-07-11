@@ -71,19 +71,40 @@ multiplied on every consuming side without changing the network. `align`
 represents these factors in `ScaleState` and applies them through the same graph
 bindings used for matching.
 
-Two dense-chain strategies are available:
+Two strategies are available for dense chains and conv stacks:
 
-- `balanced` (default) equalizes incoming and outgoing energy. It is the
-  minimum-total-squared-norm representative of the positive diagonal orbit.
-- `unit_norm` fixes each hidden unit's incoming norm. It is useful when that
+- `balanced` (default) equalizes each channel's dividing-side and
+  multiplying-side energies. Over log-scales the orbit norm is a sum of
+  exponentials of affine functions — convex — and the balance condition is its
+  stationarity condition, so `balanced` is the unique
+  minimum-total-squared-norm representative of the positive scale orbit.
+  Attention-circuit and RMSNorm-circuit balancing follow the same principle.
+- `unit_norm` fixes each channel's producer energy to 1 (incoming norm for
+  dense units, joint producer energy for conv groups). It is useful when that
   specific canonical slice is desired, but may distort posterior geometry more
-  than balancing.
+  than balancing: it inflates clouds whose true producer norms are far from 1.
 
-Convolutional normalization blocks and attention circuits require different
-exact scale actions. Their architecture pages describe the relevant producer
-energies and circuit balancing. Near-zero channels use the configured
-`degenerate_channels` policy: `preserve`, `zero_outgoing`, or
-`canonical_vector`.
+For conv stacks the dividing side is the set of scale-carrying producers (norm
+affine parameters, or bare conv kernel column plus bias) and the multiplying
+side is the power-1 consumer bindings. When every conv feeds a normalization
+layer, both energies depend only on the group's own scale, so balancing is
+one-shot for any residual topology; bare-conv chains and residual cycles couple
+neighboring groups and converge through the same convex fixed point (unlike
+`unit_norm`'s one-shot producer fold, which rejects bare-conv residual cycles).
+Near-zero channels use the configured `degenerate_channels` policy:
+`preserve`, `zero_outgoing`, or `canonical_vector`.
+
+## Probability-preserving post-processing
+
+Classification heads carry one more useful transformation that is *not* a
+symmetry of the network function: adding the same vector to every class column
+of the head kernel (and the same constant to every bias entry) shifts all
+logits by a common per-input amount, which the softmax removes. Predictive
+probabilities are exactly invariant; logits are not. The opt-in
+`center_softmax_head` pipeline stage picks the zero-mean-class-column
+representative — the minimum-norm point of the translation orbit — and is kept
+outside the exact-logit `canonicalize` stage precisely because it changes
+logits. Do not enable it for regression heads.
 
 ## Matching
 
@@ -101,8 +122,8 @@ solver schedule; see [Matching objectives and solvers](Matching-objectives-and-s
 | Recipe (`architecture.family`) | Structural symmetries | Canonicalization | Matching transforms |
 |---|---|---|---|
 | [`mlp`](Architecture-MLP) | Hidden-unit channels | Dense `balanced` or `unit_norm` | Permutations |
-| [`convnet`](Architecture-ConvNet) | Conv channels, flatten boundary, dense hidden units | Conv producer energy plus dense scaling | Permutations |
-| [`residual_convnet`](Architecture-Residual-ConvNet) | Residually tied channels, conv/FRN/BN/dense axes | Joint producer energy for exact post-norm or bare-conv scales | Permutations |
+| [`convnet`](Architecture-ConvNet) | Conv channels, flatten boundary, dense hidden units | Conv-stack `balanced` or `unit_norm` over all groups | Permutations |
+| [`residual_convnet`](Architecture-Residual-ConvNet) | Residually tied channels, conv/FRN/BN/dense axes | Conv-stack `balanced` or `unit_norm` for exact post-norm or bare-conv scales | Permutations |
 | [`layernorm_mha_transformer`](Architecture-LayerNorm-MHA-Transformer) | Global stream, FFN units, heads, QK and VO coordinates | Attention circuit balancing | Permutations and signed permutations |
 | [`rmsnorm_gqa_rope_transformer`](Architecture-RMSNorm-GQA-RoPE-Transformer) | Stream, grouped KV heads, query heads, RoPE pairs, VO coordinates | RMSNorm gamma folding plus QK/VO balancing | Signed permutations, paired rotations, optionally orthogonal stream transforms |
 
@@ -119,3 +140,31 @@ or residual topology may not exist for another. Recipe validation and function
 invariance tests are therefore part of the theory contract, not merely input
 checking. Semi-permutations, general invertible transforms, width-changing
 maps, and task-loss-based matching are not implemented.
+
+## Documented non-goals
+
+The following candidate symmetries were analyzed during the coverage work and
+deliberately left unmodeled. They are recorded here so their absence reads as
+a decision, not an omission:
+
+- **GELU FFN hidden-unit scales.** GELU is not positively homogeneous, so FFN
+  hidden units in transformer blocks carry no per-channel scale symmetry.
+  Only permutations are modeled there.
+- **Per-channel residual-stream scales under LayerNorm.** LayerNorm's
+  mean-subtraction and variance division leave only a two-parameter global
+  symmetry of the stream (a shared scale and shift), not a per-channel
+  diagonal one. A per-channel stream scale changes the function; the stream
+  groups therefore stay at identity in the LayerNorm canonicalization plan.
+- **FRN/BN pre-normalization gauge at finite epsilon.** Rescaling a conv
+  kernel that feeds FRN or BatchNorm looks like a symmetry only in the
+  $\varepsilon \to 0$ limit. Numerically it is confirmed *not* to be one:
+  rescaling the pre-norm kernel drifts the function by ~0.5 at
+  $\varepsilon = 0.5$. The exact modeled action is the post-normalization
+  affine symmetry; pre-norm tensors are bound with `scale_power: 0` (they
+  permute, but never scale).
+- **Non-diagonal GL/orthogonal circuit symmetries under LayerNorm stacks.**
+  The exact attention-circuit symmetry canonicalized and matched here is the
+  positive diagonal one (plus signed permutations); general invertible or
+  orthogonal circuit transforms under LayerNorm are out of scope. Orthogonal
+  *stream* transforms exist under RMSNorm and belong to the RMSNorm recipe's
+  transform families, not to the LayerNorm plan.

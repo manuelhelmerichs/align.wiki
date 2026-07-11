@@ -22,9 +22,13 @@ disjoint linear terms, so LAP linearization remains exact.
 
 ## Canonicalization and matching
 
-Bare positively homogeneous conv channels use producer/consumer scale actions;
-the dense tail uses the dense-chain plan. Channel and hidden-unit permutations
-are matched through the graph in the same schedule.
+Bare positively homogeneous conv channels and the dense classifier's hidden
+units carry the ordinary producer/consumer scale symmetry, handled uniformly by
+the conv-stack plan over the whole graph: `balanced` (default) equalizes each
+channel's producer and consumer energies through the convex minimum-norm fixed
+point; `unit_norm` folds each producer's energy to 1 in graph order. Channel
+and hidden-unit permutations are matched through the graph in the same
+schedule.
 
 ## Minimal configuration
 
