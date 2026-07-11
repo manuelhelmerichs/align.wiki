@@ -2,15 +2,7 @@
 
 The repository bundles a sampler for producing real posterior weight-sample
 experiments in the top-level [`sampling/`](https://github.com/manuelhelmerichs/align/tree/main/sampling)
-package. It is a vendored port of the `src/` package of
-[EmanuelSommer/SMILE](https://github.com/EmanuelSommer/SMILE) (commit
-`8a54636`; ICML 2026), covering MILE/SMILE-style Bayesian deep ensembles:
-frequentist warmstart, full-batch (NUTS, MCLMC) and mini-batch (SGHMC,
-adaSGHMC, SGLD, SMILE variants) sampling, and evaluation. See
-`sampling/README.md` for provenance and the list of local modifications.
-
-Like `benchmarks/`, the package is repository-only and is not part of the
-installed `align` distribution.
+package, based on [EmanuelSommer/SMILE](https://github.com/EmanuelSommer/SMILE).
 
 ## Running experiments
 
@@ -19,6 +11,8 @@ Everything runs from the repository root:
 ```bash
 uv run python -m sampling --help
 uv run python -m sampling -c configs/sampling/uci_benchmarks/tabular_regr_mile.yaml -d 10
+uv run python -m sampling \
+    -c configs/sampling/rmsnorm_gqa_rope_transformer/cfg_char_smile.yaml -d 4
 uv run python -m sampling \
     -c configs/sampling/uci_benchmarks/tabular_regr_psmile_naive.yaml \
     -d 10 -s configs/sampling/uci_benchmarks/uci_search_config.yaml
@@ -72,6 +66,7 @@ The model families map to align architectures as follows:
 | `LeNet` | `convnet` |
 | `ResNet7`, `ResNet` (FRN) | `residual_convnet` (needs a module graph) |
 | `GPT` | `layernorm_mha_transformer` |
+| `RMSNormGQARoPETransformer` | `rmsnorm_gqa_rope_transformer` |
 
 For independently initialized chains (real symmetry displacement between
 chains) keep the default warmstart, which trains each deep-ensemble member

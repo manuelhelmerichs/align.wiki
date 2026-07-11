@@ -3,6 +3,11 @@
 Source: `align/architectures/rmsnorm_gqa_rope_transformer.py`  
 Recipe family: `rmsnorm_gqa_rope_transformer`
 
+The sampler implements the corresponding causal decoder as
+`sampling.architectures.RMSNormGQARoPETransformer`. It uses bias-free,
+group-structured projections, half-split RoPE pairs, GELU feed-forward blocks,
+and emits a parameter tree that this recipe consumes directly.
+
 This recipe targets pre-norm decoder stacks with RMSNorm, rotary position
 embeddings (RoPE), and grouped-query attention (GQA). Its symmetry model differs
 from the LayerNorm/MHA family and is encoded by `RMSNormScaleConstraint` and
@@ -41,3 +46,26 @@ pipeline: [canonicalize, match]
 
 Use `orthogonal` only with a solver schedule containing compatible
 `procrustes` updates.
+
+## Sampling real networks
+
+Select `RMSNormGQARoPETransformer` in a sampling experiment. The defining
+dimensions are `d_model`, `num_kv_groups`, `heads_per_group`, `head_dim`, and
+`ffn_dim`; `head_dim` must be even. The number of query heads is
+`num_kv_groups * heads_per_group`. For example:
+
+```yaml
+model:
+  model: RMSNormGQARoPETransformer
+  vocab_size: 65
+  context_len: 256
+  d_model: 384
+  n_blocks: 6
+  num_kv_groups: 2
+  heads_per_group: 3
+  head_dim: 64
+  ffn_dim: 1536
+```
+
+Sampler checkpoints wrap this model tree below `params`, so use
+`parameter_root: params` when aligning those samples.
