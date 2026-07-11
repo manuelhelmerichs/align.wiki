@@ -1,0 +1,60 @@
+# Runtime and output artifacts
+
+## Manifest and resume state
+
+`SampleManifest` scans chain directories, parses trailing integer chain/sample
+IDs, applies selection filters, records the reference, and hashes relative paths
+plus selection metadata and sample format. Memory-mapped sidecars allow worker
+processes to share the manifest efficiently.
+
+`RunState` records config and manifest digests, stage/runtime metadata, elapsed
+time, and a processed bitmap. Resume rejects a manifest mismatch. A config
+digest mismatch requires `--ignore-config-mismatch`; runtime tuning and the
+output path are intentionally outside that digest. Artifact checksums can be
+validated before completed records are skipped.
+
+## Execution
+
+`AlignmentRunner` loads the reference, prepares stage executors, and chooses
+sequential, batched, or worker-process execution. Pure Sinkhorn final schedules
+can batch targets. Worker failures are requeued; completed scratch artifacts are
+validated and atomically committed by the parent.
+
+Multiple barycenter passes place a full-population barrier between passes while
+preserving the chosen execution mode within a pass. Temporary state holds
+non-final passes; only the final pass commits public outputs.
+
+## Output layout
+
+```text
+<output_dir>/
+  aligned_samples/
+  transforms/
+  scales/
+  stage_outputs/
+    <stage>/
+  state/
+    sample_manifest.json
+    sample_manifest.records.npy
+    sample_manifest.paths.bin
+    sample_manifest.treedef.pkl
+    sample_manifest.tree_path.txt
+    run_state.json
+    processed_bitmap.bin
+    artifact_checksums.npy
+    sample_diagnostics/
+    scratch/
+  summary.json
+  sample_diagnostics.json
+```
+
+`aligned_samples` mirrors selected sample paths and contains a copied tree
+definition. `transforms` is present when matching runs; ordinary permutations
+are stored compactly while signed, rotational, and orthogonal transforms use
+floating matrices. `scales` is present when canonicalization runs and is keyed
+by stable graph IDs. `stage_outputs` is emitted only when intermediate saving is
+enabled for a multi-stage pipeline.
+
+`summary.json` describes the run and static stage configuration.
+`sample_diagnostics.json` aggregates manifest-ordered per-stage diagnostics,
+including canonicalization plan, solver behavior, and reference markers.
