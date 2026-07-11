@@ -12,11 +12,15 @@
 - `align/config`: typed YAML loading and validation.
 - `align/runtime`: stage execution, batching, workers, artifacts, resume state,
   and diagnostics.
-- `align/benchmarks`: exact synthetic orbits and posterior-level regression
-  harnesses.
 - `align/samples.py`, `align/sample_formats.py`, and
   `align/sample_manifest.py`: the canonical `WeightSample`, codecs, and selected
   sample inventory.
+
+The top-level `benchmarks/` package contains the paper evaluation code: exact
+synthetic orbits, posterior-level metrics and cases, regression suites, and the
+benchmark CLI. It may import `align`, but `align` must not import it. The package
+is available from a repository checkout and is excluded from the installed
+wheel.
 
 ## Architecture extension model
 
@@ -64,10 +68,30 @@ frame for per-slot groups.
 
 ## Tests and benchmarks
 
-`tests/theory` covers group actions, exact synthetic orbits, canonical forms,
-objective updates, recipe construction, and function invariance.
-`tests/implementation` covers configuration, sample IO, runtime stages, resume,
-parallelism, CLI behavior, and artifact layouts.
+All tests live under `tests/`. The suite is organized by the code or repository
+domain it exercises rather than by a theory/implementation distinction:
+
+- `tests/architectures`, `tests/canonicalization`, `tests/matching`, and
+  `tests/symmetry` cover mathematical contracts, graph construction, exact
+  orbits, objectives, solvers, and function invariance.
+- `tests/config`, `tests/runtime`, and `tests/samples` cover configuration,
+  sample IO, stages, resume, parallelism, and artifact layouts.
+- `tests/benchmarks` covers the repository-only benchmark cases, metrics,
+  harness, and CLI.
+- top-level test modules cover cross-cutting entry points such as the CLI and
+  device selection.
+
+Test modules must not import helpers from other test modules. Shared test-only
+support belongs in an explicitly named private helper module. Reusable research
+models and exact-orbit builders belong to the repository-only `benchmarks`
+package and expose public names when tests use them.
+
+Run the benchmark harness from the repository root:
+
+```bash
+uv run python -m benchmarks --help
+uv run python -m benchmarks regression --fast
+```
 
 Run the standard checks:
 
@@ -77,6 +101,17 @@ uv run pytest
 uv run ruff check .
 uv run ruff format --check .
 ```
+
+Pytest forces CPU by default. On Apple Silicon, exercise the same suite through
+the experimental JAX MPS plugin with:
+
+```bash
+uv sync --extra dev --extra mps
+uv run pytest --jax-platform=mps
+```
+
+Set `ALIGN_TEST_PLATFORM=mps` for the equivalent persistent shell or automation
+configuration. `--jax-platform=auto` leaves JAX platform discovery untouched.
 
 When behavior or configuration changes, update the relevant wiki page, example
 configuration, and tests in the same change. Because `wiki/` is a submodule,
