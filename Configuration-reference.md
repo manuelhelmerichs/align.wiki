@@ -10,7 +10,8 @@ processing samples.
 ### `paths`
 
 Defines the experiment, sample, tree, output, and optional calibration/artifact
-locations. `sample_format` is currently `pytree_npz`. Relative paths are
+locations. Samples are leaf-order NPZ files plus a pickled PyTree definition.
+Relative paths are
 resolved according to the config loader's path rules and stored resolved in run
 state.
 
@@ -42,8 +43,15 @@ conv stacks: `balanced` (default, minimum-norm) or `unit_norm` (unit producer
 energy); attention and RMSNorm circuit plans have a single fixed form and
 reject the option. Other options are `epsilon`, `include_bias_in_norm`,
 `activation`, and `degenerate_channels` (`preserve`, `zero_outgoing`, or
-`canonical_vector`). Architecture-specific graph constraints select the
-canonicalization plan without changing the pipeline stage name.
+`canonical_vector`). Dense and convolutional scale plans require an explicit
+`activation` because it cannot be inferred from weights; non-homogeneous
+activations such as GELU are rejected. Attention and RMSNorm circuit plans do
+not use `activation` and reject it as a meaningless option. Architecture-specific
+graph constraints select the canonicalization plan without changing the
+pipeline stage name.
+
+Graph-derived dense/conv canonicalization plans are prepared once per executor
+and reused for every sample.
 
 ### `center_softmax_head`
 
@@ -65,6 +73,8 @@ solvers](Matching-objectives-and-solvers).
 Controls seed, device/platform behavior, worker parallelism, per-device batch
 size, progress/state flushing, resume validation, and intermediate output.
 Runtime settings do not alter the mathematical configuration digest.
+`mps_async_dispatch` may be set explicitly to `true` or `false`; leaving it
+unset preserves the environment/plugin default.
 
 All solver counts are positive integers; temperatures and learning rates are
 finite and positive; tolerances and initialization scales are finite and
@@ -92,3 +102,7 @@ uv run align CONFIG --force-gpu --per-device-batch 128
 Use the CLI help and the config dataclasses in `align/config` as the exact
 reference for less common fields; this page describes the stable conceptual
 schema rather than duplicating every default.
+
+Pipeline CLI overrides prune inactive stage sections, and changing
+`architecture.family` replaces the prior family mapping instead of retaining
+incompatible options.

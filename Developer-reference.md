@@ -12,9 +12,8 @@
 - `align/config`: typed YAML loading and validation.
 - `align/runtime`: stage execution, batching, workers, artifacts, resume state,
   and diagnostics.
-- `align/samples.py`, `align/sample_formats.py`, and
-  `align/sample_manifest.py`: the canonical `WeightSample`, codecs, and selected
-  sample inventory.
+- `align/samples.py` and `align/sample_manifest.py`: the canonical
+  `WeightSample`, the NPZ codec, and the selected sample inventory.
 
 The top-level `benchmarks/` package contains the paper evaluation code: exact
 synthetic orbits, posterior-level metrics and cases, regression suites, and the
@@ -64,7 +63,9 @@ logits/matrices are internal to Sinkhorn, while stable group order drives
 hardening and explicitly represented artifacts. Objectives
 implement full graph values and, where possible, group-linearized costs.
 `SolverSequence` applies configured steps; `match_sample` and `match_batch` are
-the graph-level APIs. Structured attention head matching lives separately in
+the order-free graph-level APIs. `match_temporal_sequence` is the separate
+fixed-reference, transition-regularized API for ordered plain-permutation
+paths. Structured attention head matching lives separately in
 `align/matching/attention.py` because head assignment changes the coordinate
 frame for per-slot groups.
 

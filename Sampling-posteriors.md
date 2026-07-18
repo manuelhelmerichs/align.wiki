@@ -52,7 +52,6 @@ directory:
 ```yaml
 paths:
   experiment_root: results/sampling/uci/tabular_meanreg_mile
-  sample_format: pytree_npz
 architecture:
   family: mlp
   parameter_root: params.fcn

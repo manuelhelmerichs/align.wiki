@@ -29,9 +29,21 @@ physical device as local ordinal 0. `runtime.worker_threads` bounds BLAS/OpenMP
 threads inside each process. Explicit `force_gpu` is fail-loud when no usable
 GPU exists.
 
-Multiple barycenter passes place a full-population barrier between passes while
-preserving the chosen execution mode within a pass. Temporary state holds
-non-final passes; only the final pass commits public outputs.
+Multiple barycenter passes preprocess canonicalization/softmax stages once,
+reuse the prepared match graph/objective/solver, and retarget it between passes.
+The next reference mean is accumulated online. Temporary state holds
+non-final matching populations for the stability comparison; only the final
+pass commits public match outputs.
+
+`--validate-only` runs the same side-effect-free preflight as a real run: it
+loads the reference, builds and validates every graph/objective/solver, and
+reports stage plans, backend phases, batchability, tensor shapes, and reference
+bytes without creating run state or output directories. `--dry-run` uses the
+same prepared executors before writing its run summary.
+
+On Apple MPS, `runtime.mps_async_dispatch` explicitly selects the plugin's
+asynchronous (`true`) or synchronous (`false`) dispatch mode. It defaults to
+unset so align never enables an experimental backend policy silently.
 
 ## Output layout
 
@@ -72,3 +84,8 @@ Matching retains final objective, convergence/iteration data, and optional
 ambiguity/history fields; static objective/schedule configuration is hoisted to
 `summary.json`. A resume with every sample committed but missing final summaries
 rebuilds these files and marks the run complete.
+
+Sample, scale, and transform checksums are accumulated while NPZ bytes are
+written, avoiding a second full read. Resume validation still deliberately
+rereads committed artifacts when enabled. File-backed and inline Fisher/Gram
+objective data are content-hashed into the configuration identity.

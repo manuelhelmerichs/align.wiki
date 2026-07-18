@@ -36,8 +36,6 @@ but reconstruction depends on leaf order. The codec returns a canonical
 Tabular FCNs generally use:
 
 ```yaml
-paths:
-  sample_format: pytree_npz
 architecture:
   family: mlp
   parameter_root: params.fcn
@@ -54,4 +52,7 @@ architecture:
 
 Residual connections must also be described by
 `<experiment_root>/module_graph.json` or explicit recipe topology. Parameter
-trees alone do not encode branch additions.
+trees alone do not encode branch additions. The artifact carries typed
+`input`, `conv`, `add`, and `dense` nodes plus directed `{source, target}`
+edges; see
+[Residual ConvNet](Architecture-Residual-ConvNet).

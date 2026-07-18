@@ -13,9 +13,37 @@ and consumers on the added stream to share one channel transform; typed
 
 A parameter tree does not reveal which branches are added. Supply either
 `<experiment_root>/module_graph.json`, discovered automatically, or explicit
-`architecture.residual_connections`/`architecture.residual_topology` recipe
-options. Omitting topology can produce channel groups, but cannot guarantee
-residual equivariance.
+`architecture.residual_topology`. The descriptor is one strict producer-owned
+schema; legacy residual-connection lists are rejected:
+
+```json
+{
+  "nodes": [
+    {"id": "input", "kind": "input"},
+    {"id": "core/Conv_0", "kind": "conv", "normalizer": "core/FRN_0"},
+    {"id": "core/Conv_1", "kind": "conv"},
+    {"id": "skip_add", "kind": "add"},
+    {"id": "core/Dense_0", "kind": "dense"}
+  ],
+  "edges": [
+    {"source": "input", "target": "core/Conv_0"},
+    {"source": "core/Conv_0", "target": "core/Conv_1"},
+    {"source": "core/Conv_0", "target": "skip_add"},
+    {"source": "core/Conv_1", "target": "skip_add"},
+    {"source": "skip_add", "target": "core/Dense_0"}
+  ]
+}
+```
+
+Node IDs for `conv` and `dense` nodes are slash-separated parameter-module
+paths relative to the complete tree. Every conv/dense module must appear
+exactly once. Edges define every producer/consumer binding, so mapping order,
+numeric names such as `Conv_10`, fan-out, and projections do not affect
+discovery. Add inputs impose equal channel transforms. The graph must be a DAG,
+and invalid or uncovered dataflow fails during preflight.
+
+Topology is mandatory. Set `architecture.linear_residual_free: true` only for
+the narrow, explicitly non-residual linear-stack mode.
 
 ## Exact scale symmetry
 
@@ -57,5 +85,6 @@ architecture:
   family: residual_convnet
   parameter_root: core
   batch_stats_root: batch_stats
+  residual_topology: /path/to/module_graph.json
 pipeline: [canonicalize, match]
 ```
