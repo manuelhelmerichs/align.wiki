@@ -57,7 +57,7 @@ bindings have `scale_power: 0`: they still permute but do not scale.
 
 Two `canonicalize.strategy` options exist:
 
-- `balanced` (default): the minimum-norm orbit representative — per tied
+- `balanced` (default): the minimum-norm orbit representative -- per tied
   channel group, the joint energy of all scale-carrying producers (norm affine
   parameters, or bare conv kernel column plus bias) is equalized with the
   energy of all consumers. For fully norm-attached stacks both energies depend
@@ -70,12 +70,12 @@ Two `canonicalize.strategy` options exist:
 - `unit_norm`: joint producer energy folded to 1 per channel. One shot for
   post-normalization affine producers; bare-conv groups are folded in graph
   order, and bare-conv residual scale cycles are rejected (no one-shot
-  canonical scale exists — use `balanced`).
+  canonical scale exists -- use `balanced`).
 
 On the real `resnet7_tiny` FRN chains (canonicalization only, 3 chains x 20
 samples), `balanced` dominates `unit_norm` on every chain metric and, unlike
 `unit_norm`, does not raise max split R-hat above raw: raw 34.7 / `unit_norm`
-39.5 / `balanced` 30.3, with mean pairwise distance 24.4 / 11.4 / 8.7 —
+39.5 / `balanced` 30.3, with mean pairwise distance 24.4 / 11.4 / 8.7 --
 hence the default.
 
 ## Minimal configuration

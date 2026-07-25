@@ -75,7 +75,7 @@ Two strategies are available for dense chains and conv stacks:
 
 - `balanced` (default) equalizes each channel's dividing-side and
   multiplying-side energies. Over log-scales the orbit norm is a sum of
-  exponentials of affine functions — convex — and the balance condition is its
+  exponentials of affine functions -- convex -- and the balance condition is its
   stationarity condition, so `balanced` is the unique
   minimum-total-squared-norm representative of the positive scale orbit.
   Attention-circuit and RMSNorm-circuit balancing follow the same principle.
@@ -102,7 +102,7 @@ of the head kernel (and the same constant to every bias entry) shifts all
 logits by a common per-input amount, which the softmax removes. Predictive
 probabilities are exactly invariant; logits are not. The opt-in
 `center_softmax_head` pipeline stage picks the zero-mean-class-column
-representative — the minimum-norm point of the translation orbit — and is kept
+representative -- the minimum-norm point of the translation orbit -- and is kept
 outside the exact-logit `canonicalize` stage precisely because it changes
 logits. Do not enable it for regression heads.
 
