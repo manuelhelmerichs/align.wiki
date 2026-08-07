@@ -15,7 +15,7 @@
 - `align/samples.py` and `align/sample_manifest.py`: the canonical
   `WeightSample`, the NPZ codec, and the selected sample inventory.
 
-The top-level `benchmarks/` package contains the paper evaluation code: exact
+The top-level `benchmarks/` package contains shared evaluation code: exact
 synthetic orbits, posterior-level metrics and cases, regression suites, and the
 benchmark CLI. It may import `align`, but `align` must not import it. The package
 is available from a repository checkout and is excluded from the installed
@@ -83,8 +83,10 @@ dense matrix multiplication.
 
 ## Tests and benchmarks
 
-All tests live under `tests/`. The suite is organized by the code or repository
-domain it exercises rather than by a theory/implementation distinction:
+`uv run pytest` collects two roots, both listed in `testpaths`: `tests/` for
+the library, and `experiments/` for the experiment groups. The library suite is
+organized by the code or repository domain it exercises rather than by a
+theory/implementation distinction:
 
 - `tests/architectures`, `tests/canonicalization`, `tests/matching`, and
   `tests/symmetry` cover mathematical contracts, graph construction, exact
@@ -92,9 +94,18 @@ domain it exercises rather than by a theory/implementation distinction:
 - `tests/config`, `tests/runtime`, and `tests/samples` cover configuration,
   sample IO, stages, resume, parallelism, and artifact layouts.
 - `tests/benchmarks` covers the repository-only benchmark cases, metrics,
-  harness, and CLI.
+  harness, CLI, and the experiment result layout.
 - top-level test modules cover cross-cutting entry points such as the CLI and
   device selection.
+
+Experiment-group tests live beside the code they cover, in
+`experiments/<group>/shared/`, and run in the same session as the library
+suite. Two consequences are load-bearing: experiment modules are imported
+during collection, so importing one must have no side effects (all work sits
+behind `main()`), and no module may mutate global JAX state such as
+`jax_enable_x64` at import time — that leaks into every later test in the
+session. Where a group's numerics need float64, a group `conftest.py` supplies
+it as a fixture. `experiments/DEFERRED` is excluded from collection.
 
 Test modules must not import helpers from other test modules. Shared test-only
 support belongs in an explicitly named private helper module. Reusable research

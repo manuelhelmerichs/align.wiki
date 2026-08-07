@@ -16,7 +16,7 @@ uv run python -m sampling \
 uv run python -m sampling \
     -c configs/sampling/uci_benchmarks/tabular_regr_psmile_naive.yaml \
     -d 10 -s configs/sampling/uci_benchmarks/uci_search_config.yaml
-uv run python -m sampling.pool_results --dir results/sampling/uci
+uv run python -m sampling.pool_results --dir runs/uci
 ```
 
 - `--phase chain_init,sampling,evaluation` re-runs selected phases; combine
@@ -39,8 +39,9 @@ uv run python -m sampling.pool_results --dir results/sampling/uci
   download to `data/generated/` on first use.
 - Image and HuggingFace/BPE text experiments need the optional dependency
   extra: `uv sync --extra dev --extra sampling`.
-- Results land in the config's `saving_dir` (`results/sampling/...` for the
-  bundled configs).
+- Results land in the config's `saving_dir` (`runs/...` for the bundled
+  configs). `runs/` holds sampler campaign output, which is the *input* to
+  `align` and to the experiments; `results/` is reserved for experiment output.
 
 ## Producing input for align
 
@@ -51,7 +52,7 @@ directory:
 
 ```yaml
 paths:
-  experiment_root: results/sampling/uci/tabular_meanreg_mile
+  experiment_root: runs/uci/tabular_meanreg_mile
 architecture:
   family: mlp
   parameter_root: params.fcn
