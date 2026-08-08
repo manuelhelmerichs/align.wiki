@@ -1,4 +1,4 @@
-# bnn-posterior-samples wiki
+# Exploring BNN posterior samples as a data modality
 
 `bnn-posterior-samples` explores Bayesian neural-network posterior weight
 samples as a data modality. Its `align` CLI post-processes samples so that
