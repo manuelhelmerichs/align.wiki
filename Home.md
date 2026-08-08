@@ -1,8 +1,9 @@
-# align wiki
+# bnn-posterior-samples wiki
 
-`align` post-processes posterior neural-network weight samples so that samples
-which differ only by known, function-preserving symmetries become comparable in
-weight space.
+`bnn-posterior-samples` explores Bayesian neural-network posterior weight
+samples as a data modality. Its `align` CLI post-processes samples so that
+networks which differ only by known, function-preserving symmetries become
+comparable in weight space.
 
 ## Start here
 
@@ -34,5 +35,5 @@ and solvers](Matching-objectives-and-solvers).
 ## Scope
 
 This wiki documents the current source tree rather than a stable public API.
-`align` is unpublished research software; prefer the checked-out wiki revision
-when working with an older code revision.
+`bnn-posterior-samples` is unpublished research software; prefer the checked-out
+wiki revision when working with an older code revision.

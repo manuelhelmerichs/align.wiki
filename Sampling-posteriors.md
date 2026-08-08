@@ -1,7 +1,7 @@
 # Sampling posteriors
 
 The repository bundles a sampler for producing real posterior weight-sample
-experiments in the top-level [`sampling/`](https://github.com/manuelhelmerichs/align/tree/main/sampling)
+experiments in the top-level [`sampling/`](https://github.com/manuelhelmerichs/bnn-posterior-samples/tree/main/sampling)
 package, based on [EmanuelSommer/SMILE](https://github.com/EmanuelSommer/SMILE).
 
 ## Running experiments
@@ -30,7 +30,7 @@ uv run python -m sampling.pool_results --dir runs/uci
 
 ## Configs and data
 
-- Experiment configs: [`configs/sampling/`](https://github.com/manuelhelmerichs/align/tree/main/configs/sampling)
+- Experiment configs: [`configs/sampling/`](https://github.com/manuelhelmerichs/bnn-posterior-samples/tree/main/configs/sampling)
   (`uci_benchmarks/`, `img_classification/`, `nanogpt/`), directly usable to
   recreate the upstream SMILE experiments. Files with a `saving_dir` key are
   full experiment configs; the others are search trees for `-s`.

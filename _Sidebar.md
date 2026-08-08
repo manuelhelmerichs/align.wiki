@@ -1,4 +1,4 @@
-**align**
+**bnn-posterior-samples**
 
 - [Home](Home)
 - [Theory and concepts](Theory-and-concepts)
