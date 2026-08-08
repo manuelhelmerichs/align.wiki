@@ -105,7 +105,7 @@ during collection, so importing one must have no side effects (all work sits
 behind `main()`), and no module may mutate global JAX state such as
 `jax_enable_x64` at import time — that leaks into every later test in the
 session. Where a group's numerics need float64, a group `conftest.py` supplies
-it as a fixture. `experiments/DEFERRED` is excluded from collection.
+it as a fixture.
 
 Test modules must not import helpers from other test modules. Shared test-only
 support belongs in an explicitly named private helper module. Reusable research
