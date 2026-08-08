@@ -98,11 +98,7 @@ chordal transition distances, step/group switch rates, exact base and
 regularized assignment margins (including the cheapest sign-flip alternative),
 fixed-reference costs, path roughness, the strategy/window, and the
 regularization strength. Absolute `lambda` is in the objective's squared-weight
-cost units and should be selected campaign-wide; it is not generally
-transferable between differently scaled campaigns. The diagnostics experiment
-uses a dimensionless calibration based on the 75th percentile of windowed
-per-unit independent-switch gains, with the same window as the look-ahead
-solve, instead of transferring one absolute value.
+cost units and should be selected campaign-wide.
 
 ### `sinkhorn`
 
