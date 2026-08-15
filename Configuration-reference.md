@@ -1,7 +1,7 @@
 # Configuration reference
 
 Configuration is YAML loaded by `align.config`. Use the files in
-`configs/examples` as executable starting points and `--validate-only` to check
+`configs` as executable starting points and `--validate-only` to check
 paths, recipe discovery, graph construction, and solver compatibility without
 processing samples.
 

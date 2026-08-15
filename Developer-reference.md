@@ -15,11 +15,22 @@
 - `align/samples.py` and `align/sample_manifest.py`: the canonical
   `WeightSample`, the NPZ codec, and the selected sample inventory.
 
-The top-level `benchmarks/` package contains shared evaluation code: exact
-synthetic orbits, posterior-level metrics and cases, regression suites, and the
-benchmark CLI. It may import `align`, but `align` must not import it. The package
-is available from a repository checkout and is excluded from the installed
-wheel.
+- `align/benchmarks`: the alignment benchmark suite -- exact synthetic orbits,
+  posterior-level metrics and cases, the regression harness, and the
+  `python -m align.benchmarks` CLI. It may import `align`; `align` must never
+  import it.
+
+`align` depends on nothing outside itself. It has no sampler, experiment, or
+campaign-registry import, and no repository-root path assumption: nothing walks
+from `__file__` to a `runs/`, `results/`, or `cache/` tree. Everything a run
+needs arrives through `PathConfig` or a call argument. That is what lets
+consuming projects vendor `align` as a submodule and keep their own layout.
+
+The one thing `align` cannot do alone is rebuild the model and data behind a
+saved run, which only the sampler that wrote it knows. Function-space
+benchmark metrics therefore come in through
+`python -m align.benchmarks posterior --evaluator module:function`, a factory
+supplied by the consuming project.
 
 ## Architecture extension model
 
@@ -83,40 +94,31 @@ dense matrix multiplication.
 
 ## Tests and benchmarks
 
-`uv run pytest` collects two roots, both listed in `testpaths`: `tests/` for
-the library, and `experiments/` for the experiment groups. The library suite is
-organized by the code or repository domain it exercises rather than by a
-theory/implementation distinction:
+`uv run pytest` collects `tests/`, organized by the code domain it exercises
+rather than by a theory/implementation distinction:
 
 - `tests/architectures`, `tests/canonicalization`, `tests/matching`, and
   `tests/symmetry` cover mathematical contracts, graph construction, exact
   orbits, objectives, solvers, and function invariance.
 - `tests/config`, `tests/runtime`, and `tests/samples` cover configuration,
   sample IO, stages, resume, parallelism, and artifact layouts.
-- `tests/benchmarks` covers the repository-only benchmark cases, metrics,
-  harness, CLI, and the experiment result layout.
+- `tests/benchmarks` covers the benchmark cases, metrics, harness, and CLI.
 - top-level test modules cover cross-cutting entry points such as the CLI and
   device selection.
 
-Experiment-group tests live beside the code they cover, in
-`experiments/<group>/shared/`, and run in the same session as the library
-suite. Two consequences are load-bearing: experiment modules are imported
-during collection, so importing one must have no side effects (all work sits
-behind `main()`), and no module may mutate global JAX state such as
-`jax_enable_x64` at import time — that leaks into every later test in the
-session. Where a group's numerics need float64, a group `conftest.py` supplies
-it as a fixture.
+No module may mutate global JAX state such as `jax_enable_x64` at import time —
+that leaks into every later test in the session.
 
 Test modules must not import helpers from other test modules. Shared test-only
 support belongs in an explicitly named private helper module. Reusable research
-models and exact-orbit builders belong to the repository-only `benchmarks`
-package and expose public names when tests use them.
+models and exact-orbit builders belong to `align/benchmarks` and expose public
+names when tests use them.
 
 Run the benchmark harness from the repository root:
 
 ```bash
-uv run python -m benchmarks --help
-uv run python -m benchmarks regression --fast
+uv run python -m align.benchmarks --help
+uv run python -m align.benchmarks regression --fast
 ```
 
 Run the standard checks:
@@ -143,3 +145,9 @@ When behavior or configuration changes, update the relevant wiki page, example
 configuration, and tests in the same change. Because `wiki/` is a submodule,
 commit and push the wiki change first, then commit the updated submodule pointer
 in the main repository.
+
+`align` is consumed as a submodule by
+[`bnn-posterior-samples`](https://github.com/manuelhelmerichs/bnn-posterior-samples),
+which supplies the samplers, campaigns, and experiments that use it. A breaking
+change here is a two-repository change: land it, then move that project's
+submodule pointer and fix its callers in the same session.
