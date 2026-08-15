@@ -146,8 +146,7 @@ configuration, and tests in the same change. Because `wiki/` is a submodule,
 commit and push the wiki change first, then commit the updated submodule pointer
 in the main repository.
 
-`align` is consumed as a submodule by
-[`bnn-posterior-samples`](https://github.com/manuelhelmerichs/bnn-posterior-samples),
-which supplies the samplers, campaigns, and experiments that use it. A breaking
-change here is a two-repository change: land it, then move that project's
-submodule pointer and fix its callers in the same session.
+`align` is designed to be consumed as a submodule by the research projects that
+supply the samplers, campaigns, and experiments using it. A breaking change here
+is a two-repository change: land it, then move the consuming project's submodule
+pointer and fix its callers in the same session.

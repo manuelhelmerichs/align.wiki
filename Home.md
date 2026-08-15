@@ -33,11 +33,7 @@ and solvers](Matching-objectives-and-solvers).
 ## Producing samples
 
 `align` consumes samples; it does not produce them. Any sampler satisfying the
-[input artifact contract](Input-artifact-contract) works. The research project
-that drives this library,
-[`bnn-posterior-samples`](https://github.com/manuelhelmerichs/bnn-posterior-samples),
-bundles a SMILE/MILE Bayesian deep-ensemble sampler and documents it in that
-repository's `sampling/README.md`.
+[input artifact contract](Input-artifact-contract) works.
 
 ## Scope
 

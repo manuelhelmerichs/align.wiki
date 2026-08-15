@@ -2,11 +2,8 @@
 
 `align` consumes sampler output through a sample codec and does not import the
 producer package. The supported `pytree_npz` format matches MILE/SMILE-style JAX
-PyTree artifacts, including those produced by the SMILE/MILE sampler bundled
-with
-[`bnn-posterior-samples`](https://github.com/manuelhelmerichs/bnn-posterior-samples).
-Any producer that writes this layout works; nothing below assumes a particular
-sampler.
+PyTree artifacts. Any producer that writes this layout works; nothing below
+assumes a particular sampler.
 
 ## Required layout
 
