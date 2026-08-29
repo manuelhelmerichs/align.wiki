@@ -2,6 +2,7 @@
 
 - [Home](Home)
 - [Theory and concepts](Theory-and-concepts)
+- [Alignment instrument study](Alignment-instrument-study)
 - Architectures
   - [MLP](Architecture-MLP)
   - [ConvNet](Architecture-ConvNet)

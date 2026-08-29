@@ -17,8 +17,9 @@
 
 - `align/benchmarks`: the alignment benchmark suite -- exact synthetic orbits,
   posterior-level metrics and cases, the regression harness, and the
-  `python -m align.benchmarks` CLI. It may import `align`; `align` must never
-  import it.
+  `python -m align.benchmarks` CLI. It also carries frozen external-data study
+  records under `align/benchmarks/data/`; these are research evidence, not CI
+  thresholds. It may import `align`; `align` must never import it.
 
 `align` depends on nothing outside itself. It has no sampler, experiment, or
 campaign-registry import, and no repository-root path assumption: nothing walks
@@ -31,6 +32,11 @@ saved run, which only the sampler that wrote it knows. Function-space
 benchmark metrics therefore come in through
 `python -m align.benchmarks posterior --evaluator module:function`, a factory
 supplied by the consuming project.
+
+The [alignment-instrument study](Alignment-instrument-study) follows this
+boundary. Its MILE/SMILE samples are not copied into or loaded from another
+repository. The committed protocol identifies them by stable content
+fingerprints, and the committed summary freezes all 128 measured cell outputs.
 
 ## Architecture extension model
 
