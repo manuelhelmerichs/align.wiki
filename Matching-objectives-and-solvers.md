@@ -52,11 +52,11 @@ it is intentionally separate from ordinary `match_sample`/`match_batch`
 population alignment. Every draw is matched to one fixed population reference
 while adjacent hard transforms pay half their squared chordal distance:
 
-$$
+```math
 \sum_t C(\theta_t, T_t) + \lambda d(T_t, T_{t-1}),
 \qquad
 d(T,T') = \tfrac12\lVert M(T)-M(T')\rVert_F^2.
-$$
+```
 
 For ordinary permutations this is exactly unit Hamming distance. For signed
 permutations a relabeled unit costs 1 and an in-place sign flip costs 2. This is
